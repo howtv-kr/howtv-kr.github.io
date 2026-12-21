@@ -175,6 +175,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .report-list .n { font-family: var(--sans); font-size: 13px; font-weight: 700; color: var(--red); }
 .report-list strong { display: block; font-size: 14.5px; font-weight: 700; color: var(--ink); letter-spacing: -.01em; }
 .report-list small { display: block; margin-top: 1px; font-size: 11.5px; color: var(--muted); word-break: keep-all; }
+.report-list small .nb { white-space: nowrap; }
 .report-list .rt { font-size: 12px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
 .report-foot { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .rf-left { display: flex; align-items: center; gap: 10px; }
@@ -337,8 +338,11 @@ h1, h2, h3, h4, p { margin: 0; }
   .report-card { padding: 20px 18px 18px; transform: none; }
   .report-back { display: none; }
   .report-wrap::before { right: -70px; top: -54px; width: 200px; height: 200px; }
-  .report-list li { grid-template-columns: 30px minmax(0, 1fr); }
-  .report-list .rt { display: none; }
+  .report-list li { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; }
+  .report-list .n { font-size: 12px; }
+  .report-list strong { font-size: 13.5px; }
+  .report-list small { font-size: 10.5px; line-height: 1.4; }
+  .report-list .rt { font-size: 11px; line-height: 1.35; letter-spacing: -.01em; text-align: right; }
   .index-cell { padding: 14px 14px 13px; }
   .index-cell strong { font-size: clamp(13px, 4.1vw, 17px); white-space: nowrap; }
   .content-grid { grid-template-columns: minmax(0, 1fr); }
