@@ -18,7 +18,7 @@
 <body>
   <div class="topstrip">
     <div class="container topstrip-inner">
-      <span class="issue"><i></i>2026. 12. 21. MONDAY · VOL. 01</span>
+      <span class="issue"><i></i><span id="issue-date">2026. 12. 21. MONDAY · VOL. 01</span></span>
       <a class="handle" href="https://www.youtube.com/@HowTV_KR" target="_blank" rel="noopener">@HOWTV_KR · YOUTUBE</a>
     </div>
   </div>
@@ -74,12 +74,12 @@
             <div class="report-card">
               <div class="report-top">
                 <span>하우티비 데일리 리포트</span>
-                <span class="red">NEXT · 12. 22. TUE</span>
+                <span class="red" id="next-tag">NEXT · 12. 22. TUE</span>
               </div>
               <div class="report-main">
                 <span class="rlabel">NEXT BRIEFING</span>
-                <h3>12월 22일 화요일</h3>
-                <div class="rtime"><strong>06:10</strong><span>미국증시요약</span></div>
+                <h3 id="next-date">12월 22일 화요일</h3>
+                <div class="rtime"><strong id="next-time">06:10</strong><span id="next-title">미국증시요약</span></div>
               </div>
               <ul class="report-list">
                 <li>
@@ -99,6 +99,11 @@
                 </li>
                 <li>
                   <span class="n">04</span>
+                  <div><strong>월간증시요약</strong><small>한 달 시장 결산 · 한국·미국 2편</small></div>
+                  <span class="rt">매월 말일 17:30</span>
+                </li>
+                <li>
+                  <span class="n">05</span>
                   <div><strong>하우티비 줌인 · 실적 발표</strong><small>이슈·종목 심층 분석과 기업 성적표</small></div>
                   <span class="rt">수시 업로드</span>
                 </li>
@@ -340,5 +345,65 @@
       </div>
     </div>
   </footer>
+
+  <script>
+  /* 상단 지면 날짜와 NEXT BRIEFING 카드를 한국 표준시(Asia/Seoul, UTC+9) 기준으로 자동 갱신합니다. */
+  (function () {
+    var KST = 9 * 60 * 60 * 1000;
+    var DAY = 24 * 60 * 60 * 1000;
+    var LAUNCH_DAY = Date.UTC(2026, 11, 21) / DAY; /* 2026-12-21 = VOL. 01 */
+    var EN_DAYS = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+    var EN_SHORT = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    var KR_DAYS = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+    /* 정기 업로드 시간표(KST) — 일정이 바뀌면 이 목록만 고치면 됩니다. */
+    var SCHEDULE = [
+      { days: [2, 3, 4, 5, 6], hh: 6,  mm: 10, title: '미국증시요약', pri: 1 },        /* 화~토 06:10 */
+      { days: [1, 2, 3, 4, 5], hh: 15, mm: 50, title: '한국증시요약', pri: 1 },        /* 월~금 15:50 */
+      { days: [0], hh: 18, mm: 15, title: '주간증시요약 (한국)', pri: 1 },             /* 일 18:15 */
+      { days: [0], hh: 20, mm: 15, title: '주간증시요약 (미국)', pri: 1 },             /* 일 20:15 */
+      { monthly: true, hh: 17, mm: 30, title: '월간증시요약', pri: 0 }                 /* 매월 말일 17:30 (동시각 우선) */
+    ];
+    function pad2(n) { return (n < 10 ? '0' : '') + n; }
+    function setText(id, text) { var el = document.getElementById(id); if (el) el.textContent = text; }
+    function render() {
+      var now = Date.now();
+      var k = new Date(now + KST); /* KST 벽시계를 UTC 필드로 읽습니다 */
+      var y = k.getUTCFullYear(), mo = k.getUTCMonth() + 1, d = k.getUTCDate(), wd = k.getUTCDay();
+      var vol = Math.floor(Date.UTC(y, mo - 1, d) / DAY) - LAUNCH_DAY + 1;
+      if (!(vol > 0)) vol = 1;
+      setText('issue-date', y + '. ' + pad2(mo) + '. ' + pad2(d) + '. ' + EN_DAYS[wd] + ' · VOL. ' + (vol < 10 ? '0' + vol : '' + vol));
+      var next = null, base0 = Date.UTC(y, mo - 1, d);
+      for (var off = 0; off <= 40 && !next; off++) {
+        var base = base0 + off * DAY;
+        var dd = new Date(base);
+        var dy = dd.getUTCFullYear(), dm = dd.getUTCMonth() + 1, dn = dd.getUTCDate(), dw = dd.getUTCDay();
+        var isMonthEnd = new Date(Date.UTC(dy, dm, 0)).getUTCDate() === dn;
+        var best = null;
+        for (var i = 0; i < SCHEDULE.length; i++) {
+          var s = SCHEDULE[i];
+          if (s.monthly ? !isMonthEnd : s.days.indexOf(dw) === -1) continue;
+          var ts = base + (s.hh * 60 + s.mm) * 60000 - KST;
+          if (ts <= now) continue;
+          if (!best || ts < best.ts || (ts === best.ts && s.pri < best.pri)) {
+            best = { ts: ts, pri: s.pri, hh: s.hh, mm: s.mm, title: s.title, y: dy, m: dm, d: dn, w: dw };
+          }
+        }
+        if (best) next = best;
+      }
+      if (!next) return;
+      setText('next-tag', 'NEXT · ' + pad2(next.m) + '. ' + pad2(next.d) + '. ' + EN_SHORT[next.w]);
+      setText('next-date', next.m + '월 ' + next.d + '일 ' + KR_DAYS[next.w]);
+      setText('next-time', pad2(next.hh) + ':' + pad2(next.mm));
+      setText('next-title', next.title);
+    }
+    function tick() { try { render(); } catch (e) {} }
+    tick();
+    /* 자정이나 브리핑 시각이 지나면 창을 열어 둔 상태에서도 다음 분에 다시 계산합니다. */
+    (function loop() {
+      var ms = 60000 - (Date.now() % 60000) + 200;
+      setTimeout(function () { tick(); loop(); }, ms);
+    })();
+  })();
+  </script>
 </body>
 </html>
