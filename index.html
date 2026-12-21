@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="하우티비">
   <meta name="application-name" content="하우티비">
-  <link rel="stylesheet" href="assets/style.css?v=3">
+  <link rel="stylesheet" href="assets/style.css?v=4">
 </head>
 <body>
   <div class="topstrip">
@@ -96,7 +96,7 @@
                 <li>
                   <span class="n">04</span>
                   <div><strong>월간증시요약</strong><small>한 달 시장 결산 · 한국·미국 2편</small></div>
-                  <span class="rt">매월 말일 17:30</span>
+                  <span class="rt">매월 말일 18:15 · 20:15</span>
                 </li>
                 <li>
                   <span class="n">05</span>
@@ -137,7 +137,7 @@
         </div>
         <div class="index-cell">
           <span class="k">MONTHLY</span>
-          <strong>말일 17:30</strong>
+          <strong>말일 18:15 · 20:15</strong>
           <span>월간증시요약 · 한국·미국 2편</span>
         </div>
       </div>
@@ -178,7 +178,7 @@
             <span class="card-more">유튜브에서 보기 <span>→</span></span>
           </a>
           <a class="content-card" href="https://www.youtube.com/@HowTV_KR" target="_blank" rel="noopener">
-            <div class="card-top"><span class="card-tag">매월 말일 17:30</span><span class="card-num">04</span></div>
+            <div class="card-top"><span class="card-tag">매월 말일 · 한국 18:15 / 미국 20:15</span><span class="card-num">04</span></div>
             <h3>월간증시요약</h3>
             <div class="time-line">MONTHLY REVIEW · KR &amp; US EDITION</div>
             <p>한 달의 시장을 한국·미국 두 편으로 정리하며, 월간 흐름과 다음 달의 주요 변수를 살펴봅니다.</p>
@@ -233,7 +233,7 @@
           </div>
           <div class="schedule-row">
             <span class="series-name">월간증시요약</span>
-            <span class="when">매월 말일 17:30</span>
+            <span class="when">매월 말일 · 한국 18:15 / 미국 20:15</span>
             <span class="desc">한 달의 시장을 한국·미국 두 편으로 정리합니다.</span>
           </div>
           <div class="schedule-row">
@@ -352,7 +352,8 @@
       { days: [1, 2, 3, 4, 5], hh: 15, mm: 50, title: '한국증시요약', pri: 1 },        /* 월~금 15:50 */
       { days: [0], hh: 18, mm: 15, title: '주간증시요약 (한국)', pri: 1 },             /* 일 18:15 */
       { days: [0], hh: 20, mm: 15, title: '주간증시요약 (미국)', pri: 1 },             /* 일 20:15 */
-      { monthly: true, hh: 17, mm: 30, title: '월간증시요약', pri: 0 }                 /* 매월 말일 17:30 (동시각 우선) */
+      { monthly: true, hh: 18, mm: 15, title: '월간증시요약 (한국)', pri: 0 },         /* 매월 말일 18:15 (동시각 우선) */
+      { monthly: true, hh: 20, mm: 15, title: '월간증시요약 (미국)', pri: 0 }          /* 매월 말일 20:15 (동시각 우선) */
     ];
     function pad2(n) { return (n < 10 ? '0' : '') + n; }
     function setText(id, text) { var el = document.getElementById(id); if (el) el.textContent = text; }
