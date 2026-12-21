@@ -18,7 +18,7 @@
 <body>
   <div class="topstrip">
     <div class="container topstrip-inner">
-      <span class="issue"><i></i><span id="issue-date">2026. 12. 21. MONDAY · VOL. 01</span></span>
+      <span class="issue"><i></i><span id="issue-date">2026. 12. 21. MONDAY</span></span>
       <a class="handle" href="https://www.youtube.com/@HowTV_KR" target="_blank" rel="noopener">@HOWTV_KR · YOUTUBE</a>
     </div>
   </div>
@@ -343,7 +343,6 @@
   (function () {
     var KST = 9 * 60 * 60 * 1000;
     var DAY = 24 * 60 * 60 * 1000;
-    var LAUNCH_DAY = Date.UTC(2026, 11, 21) / DAY; /* 2026-12-21 = VOL. 01 */
     var EN_DAYS = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
     var EN_SHORT = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
     var KR_DAYS = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
@@ -361,9 +360,7 @@
       var now = Date.now();
       var k = new Date(now + KST); /* KST 벽시계를 UTC 필드로 읽습니다 */
       var y = k.getUTCFullYear(), mo = k.getUTCMonth() + 1, d = k.getUTCDate(), wd = k.getUTCDay();
-      var vol = Math.floor(Date.UTC(y, mo - 1, d) / DAY) - LAUNCH_DAY + 1;
-      if (!(vol > 0)) vol = 1;
-      setText('issue-date', y + '. ' + pad2(mo) + '. ' + pad2(d) + '. ' + EN_DAYS[wd] + ' · VOL. ' + (vol < 10 ? '0' + vol : '' + vol));
+      setText('issue-date', y + '. ' + pad2(mo) + '. ' + pad2(d) + '. ' + EN_DAYS[wd]);
       var next = null, base0 = Date.UTC(y, mo - 1, d);
       for (var off = 0; off <= 40 && !next; off++) {
         var base = base0 + off * DAY;
