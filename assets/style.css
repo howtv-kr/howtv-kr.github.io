@@ -234,20 +234,6 @@ h1, h2, h3, h4, p { margin: 0; }
 .schedule-row .when { font-size: 13.5px; font-weight: 700; color: var(--red); letter-spacing: -.01em; }
 .schedule-row .desc { font-size: 13.8px; line-height: 1.66; color: var(--muted); word-break: keep-all; }
 
-/* API */
-.api-section { background: var(--bg); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.api-grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 56px; align-items: start; }
-.api-list { border-top: 1.5px solid var(--ink); }
-.api-item { display: flex; gap: 14px; padding: 17px 2px; border-bottom: 1px solid var(--line); }
-.api-item .num { font-family: var(--sans); font-size: 15px; font-weight: 700; color: var(--red); width: 24px; flex-shrink: 0; padding-top: 1px; }
-.api-item strong { display: block; font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: -.01em; }
-.api-item p { margin-top: 4px; font-size: 13.5px; line-height: 1.68; color: var(--muted); word-break: keep-all; }
-.api-links { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px; }
-.link-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid var(--line-2); border-radius: 3px; background: #fff; font-size: 12.5px; font-weight: 600; color: var(--ink-2); transition: border-color .2s ease, background .2s ease; }
-.link-chip:hover { border-color: var(--ink); background: var(--bg); }
-.api-note { margin-top: 16px; font-size: 12.5px; line-height: 1.72; color: var(--faint); word-break: keep-all; }
-.api-note a { color: var(--ink); border-bottom: 1px solid var(--ink); }
-
 /* CTA band */
 .cta-band { background: var(--ink); border-top: 4px solid var(--red); padding: 58px 0; }
 .cta-inner { display: flex; align-items: center; justify-content: space-between; gap: 32px; }
@@ -344,7 +330,6 @@ h1, h2, h3, h4, p { margin: 0; }
   .index-cell:nth-child(3) { border-left: 0; padding-left: 0; }
   .index-cell:nth-child(n+3) { border-top: 1px solid var(--line); }
   .content-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .api-grid { grid-template-columns: minmax(0, 1fr); gap: 34px; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .legal-layout { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .legal-side { position: static; display: flex; flex-wrap: wrap; }
