@@ -24,7 +24,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="하우티비">
   <meta name="application-name" content="하우티비">
-  <link rel="stylesheet" href="assets/style.css?v=15">
+  <link rel="stylesheet" href="assets/style.css?v=16">
 </head>
 <body>
   <div class="topstrip">
@@ -426,28 +426,106 @@
   })();
   </script>
   <script>
-  /* 06번 '다른 재생목록' 카드 칩: 손가락을 대는 순간 is-touching 클래스로 즉시 터치 반응(iOS Safari :active 지연 보완). 떼거나 스크롤하면 해제 */
+  /* 06번 '다른 재생목록' 카드 칩: 손가락을 대고 좌우로 움직일 때마다 손가락 아래 칩 하나만 즉시 고대비(먹색 반전·살짝 확대)로 켜는 터치 추적(iOS Safari :active 지연·고정 hover 보완).
+     - touchstart / touchmove: elementFromPoint로 손가락 아래 칩을 찾아 그 칩에만 .is-touching 부여, 나머지는 즉시 해제
+     - touchend: 뗀 칩을 약 150ms 더 켜 두었다가 해제. 뗀 칩이 처음 누른 칩과 다르면 뗀 칩의 링크를 연다
+     - touchcancel / scroll: 즉시 해제 */
   (function () {
-    var chips = document.querySelectorAll('.archive-chips a');
-    if (!chips.length) return;
+    var wrap = document.querySelector('.archive-chips');
+    if (!wrap) return;
+    var chips = wrap.querySelectorAll('a');
     var current = null;
+    var touchId = null;
+    var endChip = null;
+    var touchEnded = false;
+    var scrolling = false;
+    var releaseTimer = null;
+    var endTimer = null;
+
+    function chipAt(x, y) {
+      var el = document.elementFromPoint(x, y);
+      var a = el && el.closest ? el.closest('.archive-chips a') : null;
+      return a && wrap.contains(a) ? a : null;
+    }
+    function chipOf(node) {
+      var a = node && node.closest ? node.closest('.archive-chips a') : null;
+      return a && wrap.contains(a) ? a : null;
+    }
+    function setChip(chip) {
+      if (chip === current) return;
+      for (var i = 0; i < chips.length; i++) chips[i].classList.remove('is-touching');
+      current = chip;
+      if (chip) chip.classList.add('is-touching');
+    }
+    function clearTimers() {
+      if (releaseTimer) { clearTimeout(releaseTimer); releaseTimer = null; }
+      if (endTimer) { clearTimeout(endTimer); endTimer = null; }
+    }
     function release() {
-      if (!current) return;
-      current.classList.remove('is-touching');
-      current = null;
+      clearTimers();
+      touchId = null;
+      touchEnded = false;
+      endChip = null;
+      setChip(null);
     }
-    for (var i = 0; i < chips.length; i++) {
-      (function (chip) {
-        chip.addEventListener('touchstart', function () {
-          release();
-          current = chip;
-          chip.classList.add('is-touching');
-        }, { passive: true });
-        chip.addEventListener('touchend', release, { passive: true });
-        chip.addEventListener('touchcancel', release, { passive: true });
-      })(chips[i]);
+    function findTouch(list) {
+      if (!list || !list.length) return null;
+      if (touchId === null) return list[0];
+      for (var i = 0; i < list.length; i++) if (list[i].identifier === touchId) return list[i];
+      return null;
     }
-    window.addEventListener('scroll', release, { passive: true });
+
+    wrap.addEventListener('touchstart', function (e) {
+      clearTimers();
+      scrolling = false;
+      touchEnded = false;
+      endChip = null;
+      var t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      touchId = t.identifier;
+      setChip(chipAt(t.clientX, t.clientY) || chipOf(e.target));
+    }, { passive: true });
+
+    wrap.addEventListener('touchmove', function (e) {
+      if (scrolling) return;
+      var t = findTouch(e.touches) || findTouch(e.changedTouches);
+      if (!t) return;
+      setChip(chipAt(t.clientX, t.clientY));
+    }, { passive: true });
+
+    wrap.addEventListener('touchend', function (e) {
+      var t = findTouch(e.changedTouches) || findTouch(e.touches);
+      touchId = null;
+      if (!t) { release(); return; }
+      var chip = chipAt(t.clientX, t.clientY);
+      setChip(chip);
+      endChip = chip;
+      touchEnded = true;
+      clearTimers();
+      releaseTimer = setTimeout(function () { releaseTimer = null; setChip(null); }, 150);
+      endTimer = setTimeout(function () { endTimer = null; endChip = null; touchEnded = false; }, 450);
+    }, { passive: true });
+
+    wrap.addEventListener('touchcancel', release, { passive: true });
+
+    wrap.addEventListener('click', function (e) {
+      if (!touchEnded) return;
+      touchEnded = false;
+      var a = chipOf(e.target);
+      if (a && a === endChip) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (!endChip) return;
+      var link = document.createElement('a');
+      link.href = endChip.href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }, true);
+
+    window.addEventListener('scroll', function () { scrolling = true; release(); }, { passive: true });
     window.addEventListener('blur', release);
     document.addEventListener('visibilitychange', release);
   })();
