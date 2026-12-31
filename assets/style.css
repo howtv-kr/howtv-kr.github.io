@@ -244,9 +244,16 @@ html.pc-mode .view-switch-top { display: inline-flex; }
 .card-archives { cursor: default; }
 .card-archives:hover { transform: none; border-color: #E2DACB; box-shadow: 0 1px 2px rgba(70, 56, 32, .04), 0 10px 24px -18px rgba(70, 56, 32, .20); }
 .archive-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: auto; padding-top: 18px; }
-.archive-chips a { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 34px; min-width: 0; padding: 0 8px; background: var(--bg); border: 1px solid var(--line-2); border-radius: 999px; font-size: 12.5px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; transition: color .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease; }
+.archive-chips a { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 34px; min-width: 0; padding: 0 8px; background: var(--bg); border: 1px solid var(--line-2); border-radius: 999px; font-size: 12.5px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: color .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease, background-color .2s ease; }
 .archive-chips a span { color: var(--red); line-height: 1; }
 .archive-chips a:hover { border-color: var(--ink); color: var(--red); transform: translateY(-1px); box-shadow: 0 10px 20px -16px rgba(70, 56, 32, .40); }
+.archive-chips a:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+/* 모바일 터치 반응: iOS Safari 고정 :hover를 막고, 누르는 순간 즉시(0.03s) 반응 → 떼면 0.2s로 부드럽게 복귀 */
+@media (hover: none) {
+  .archive-chips a:hover { border-color: var(--line-2); color: var(--ink); transform: none; box-shadow: none; }
+}
+.archive-chips a:active,
+.archive-chips a.is-touching { border-color: var(--ink); color: var(--red); background: #ECE6D8; transform: scale(0.97); box-shadow: 0 6px 14px -12px rgba(70, 56, 32, .48); transition-duration: .03s; }
 
 /* Schedule */
 .schedule-card { border-top: 1.5px solid var(--ink); }

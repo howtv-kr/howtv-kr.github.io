@@ -24,7 +24,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="하우티비">
   <meta name="application-name" content="하우티비">
-  <link rel="stylesheet" href="assets/style.css?v=14">
+  <link rel="stylesheet" href="assets/style.css?v=15">
 </head>
 <body>
   <div class="topstrip">
@@ -423,6 +423,33 @@
     }
     viewSwitch.addEventListener('click', toggleViewMode);
     if (viewSwitchTop) viewSwitchTop.addEventListener('click', toggleViewMode);
+  })();
+  </script>
+  <script>
+  /* 06번 '다른 재생목록' 카드 칩: 손가락을 대는 순간 is-touching 클래스로 즉시 터치 반응(iOS Safari :active 지연 보완). 떼거나 스크롤하면 해제 */
+  (function () {
+    var chips = document.querySelectorAll('.archive-chips a');
+    if (!chips.length) return;
+    var current = null;
+    function release() {
+      if (!current) return;
+      current.classList.remove('is-touching');
+      current = null;
+    }
+    for (var i = 0; i < chips.length; i++) {
+      (function (chip) {
+        chip.addEventListener('touchstart', function () {
+          release();
+          current = chip;
+          chip.classList.add('is-touching');
+        }, { passive: true });
+        chip.addEventListener('touchend', release, { passive: true });
+        chip.addEventListener('touchcancel', release, { passive: true });
+      })(chips[i]);
+    }
+    window.addEventListener('scroll', release, { passive: true });
+    window.addEventListener('blur', release);
+    document.addEventListener('visibilitychange', release);
   })();
   </script>
 </body>
