@@ -24,7 +24,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="하우티비">
   <meta name="application-name" content="하우티비">
-  <link rel="stylesheet" href="assets/style.css?v=16">
+  <link rel="stylesheet" href="assets/style.css?v=17">
 </head>
 <body>
   <div class="topstrip">
@@ -426,26 +426,47 @@
   })();
   </script>
   <script>
-  /* 06번 '다른 재생목록' 카드 칩: 손가락을 대고 좌우로 움직일 때마다 손가락 아래 칩 하나만 즉시 고대비(먹색 반전·살짝 확대)로 켜는 터치 추적(iOS Safari :active 지연·고정 hover 보완).
-     - touchstart / touchmove: elementFromPoint로 손가락 아래 칩을 찾아 그 칩에만 .is-touching 부여, 나머지는 즉시 해제
-     - touchend: 뗀 칩을 약 150ms 더 켜 두었다가 해제. 뗀 칩이 처음 누른 칩과 다르면 뗀 칩의 링크를 연다
-     - touchcancel / scroll: 즉시 해제 */
+  /* 06번 '다른 재생목록' 카드 칩: 손가락으로 좌우 쓱 밀면 손가락 아래 칩이 실시간으로 강조(iOS Safari 가로 스와이프 제스처 차단).
+     - CSS .archive-chips / .archive-chips a에 touch-action: pan-y → 세로 스크롤은 브라우저가 그대로, 가로 이동만 JS가 처리
+     - touchstart: startX·startY·touchId 기록 + 즉시 칩 강조
+     - touchmove({passive:false}): 세로가 우세하면(dy>dx && dy>10) 스크롤로 보고 해제.
+       가로가 우세하면(dx>6 && dx>=dy) horizLocked=true 후 preventDefault → iOS 뒤로가기·가로 흔들림 취소 차단
+     - chipByRect(x, y): 칩 3개의 getBoundingClientRect를 직접 읽어 세로 ±18px 안이면 가장 가까운 칩을 반환(칩 사이 8px 빈틈 없이 1→2→3 전환)
+     - touchend: 뗀 칩(손가락이 칩 밖이면 마지막으로 강조된 칩)을 180ms 유지 후 해제. 뗀 칩이 처음 누른 칩과 다르면 뗀 칩의 링크를 연다
+     - scroll(가로 드래그 중이 아닐 때) / touchcancel / blur: 즉시 해제 */
   (function () {
     var wrap = document.querySelector('.archive-chips');
     if (!wrap) return;
     var chips = wrap.querySelectorAll('a');
     var current = null;
     var touchId = null;
+    var startChip = null;
     var endChip = null;
     var touchEnded = false;
     var scrolling = false;
+    var horizLocked = false;
+    var startX = 0;
+    var startY = 0;
     var releaseTimer = null;
     var endTimer = null;
+    var V_SLOP = 18;
+    var H_LOCK = 6;
+    var V_LOCK = 10;
 
-    function chipAt(x, y) {
-      var el = document.elementFromPoint(x, y);
-      var a = el && el.closest ? el.closest('.archive-chips a') : null;
-      return a && wrap.contains(a) ? a : null;
+    /* 칩 사이 8px 간격이나 위아래로 살짝 벗어나도 빈틈없이 가장 가까운 칩을 찾는다 */
+    function chipByRect(x, y) {
+      var best = null;
+      var bestDist = Infinity;
+      for (var i = 0; i < chips.length; i++) {
+        var r = chips[i].getBoundingClientRect();
+        if (!r.width && !r.height) continue;
+        if (y < r.top - V_SLOP || y > r.bottom + V_SLOP) continue;
+        var d = 0;
+        if (x < r.left) d = r.left - x;
+        else if (x > r.right) d = x - r.right;
+        if (d < bestDist) { bestDist = d; best = chips[i]; }
+      }
+      return best;
     }
     function chipOf(node) {
       var a = node && node.closest ? node.closest('.archive-chips a') : null;
@@ -466,6 +487,8 @@
       touchId = null;
       touchEnded = false;
       endChip = null;
+      startChip = null;
+      horizLocked = false;
       setChip(null);
     }
     function findTouch(list) {
@@ -478,31 +501,44 @@
     wrap.addEventListener('touchstart', function (e) {
       clearTimers();
       scrolling = false;
+      horizLocked = false;
       touchEnded = false;
       endChip = null;
       var t = e.changedTouches && e.changedTouches[0];
       if (!t) return;
       touchId = t.identifier;
-      setChip(chipAt(t.clientX, t.clientY) || chipOf(e.target));
+      startX = t.clientX;
+      startY = t.clientY;
+      startChip = chipByRect(t.clientX, t.clientY) || chipOf(e.target);
+      setChip(startChip);
     }, { passive: true });
 
     wrap.addEventListener('touchmove', function (e) {
       if (scrolling) return;
       var t = findTouch(e.touches) || findTouch(e.changedTouches);
       if (!t) return;
-      setChip(chipAt(t.clientX, t.clientY));
-    }, { passive: true });
+      if (!horizLocked) {
+        var dx = Math.abs(t.clientX - startX);
+        var dy = Math.abs(t.clientY - startY);
+        if (dy > dx && dy > V_LOCK) { scrolling = true; release(); return; }
+        if (dx > H_LOCK && dx >= dy) horizLocked = true;
+      }
+      if (horizLocked && e.cancelable) e.preventDefault();
+      setChip(chipByRect(t.clientX, t.clientY));
+    }, { passive: false });
 
     wrap.addEventListener('touchend', function (e) {
+      if (touchId === null) return; /* 이미 세로 스크롤/취소로 해제된 터치는 무시 */
       var t = findTouch(e.changedTouches) || findTouch(e.touches);
       touchId = null;
+      horizLocked = false;
       if (!t) { release(); return; }
-      var chip = chipAt(t.clientX, t.clientY);
+      var chip = chipByRect(t.clientX, t.clientY) || current;
       setChip(chip);
       endChip = chip;
       touchEnded = true;
       clearTimers();
-      releaseTimer = setTimeout(function () { releaseTimer = null; setChip(null); }, 150);
+      releaseTimer = setTimeout(function () { releaseTimer = null; setChip(null); }, 180);
       endTimer = setTimeout(function () { endTimer = null; endChip = null; touchEnded = false; }, 450);
     }, { passive: true });
 
@@ -525,7 +561,7 @@
       document.body.removeChild(link);
     }, true);
 
-    window.addEventListener('scroll', function () { scrolling = true; release(); }, { passive: true });
+    window.addEventListener('scroll', function () { if (horizLocked) return; scrolling = true; release(); }, { passive: true });
     window.addEventListener('blur', release);
     document.addEventListener('visibilitychange', release);
   })();
