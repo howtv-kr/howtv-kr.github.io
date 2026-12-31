@@ -249,12 +249,19 @@ html.pc-mode .view-switch-top { display: inline-flex; }
 .archive-chips a span { color: var(--red); line-height: 1; }
 .archive-chips a:hover { border-color: var(--ink); color: var(--red); transform: translateY(-1px); box-shadow: 0 10px 20px -16px rgba(70, 56, 32, .40); }
 .archive-chips a:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
-/* 모바일 터치 반응: iOS Safari 고정 :hover를 막고, 누르는 순간 즉시(0.03s) 반응 → 떼면 0.2s로 부드럽게 복귀 */
+/* 모바일 터치 반응: iOS Safari는 touchstart가 시작된 첫 번째 <a>에 손가락을 뗄 때까지 브라우저 :active를 고정하므로
+   터치 기기(hover: none)에서는 :hover·:active를 모두 기본 상태로 리셋하고 JS의 .is-touching 클래스 하나만 강조한다(첫 칩 잔상 방지, v18) */
 @media (hover: none) {
-  .archive-chips a:hover { border-color: var(--line-2); color: var(--ink); transform: none; box-shadow: none; }
+  .archive-chips a:hover,
+  .archive-chips a:active { border-color: var(--line-2); color: var(--ink); transform: none; box-shadow: none; }
+  .archive-chips a { transition-duration: .08s; }
 }
-.archive-chips a:active,
+/* .is-touching은 위 @media (hover: none) 리셋 뒤에 있어 터치 기기에서 항상 우선 적용된다(터치 기기 강조는 오직 이 클래스 하나만) */
 .archive-chips a.is-touching { border-color: var(--ink); color: var(--red); transform: translateY(-1px); box-shadow: 0 10px 20px -16px rgba(70, 56, 32, .40); transition-duration: .04s; }
+/* PC(hover: hover)에서만 :active 적용 — 터치 기기의 iOS 고정 :active가 첫 칩에 잔상으로 남지 않게 */
+@media (hover: hover) {
+  .archive-chips a:active { border-color: var(--ink); color: var(--red); transform: translateY(-1px); box-shadow: 0 10px 20px -16px rgba(70, 56, 32, .40); transition-duration: .04s; }
+}
 
 /* Schedule */
 .schedule-card { border-top: 1.5px solid var(--ink); }
