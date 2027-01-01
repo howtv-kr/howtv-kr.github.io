@@ -256,8 +256,9 @@ html.pc-mode .view-switch-top { display: inline-flex; }
   .archive-chips a:active { border-color: var(--line-2); color: var(--ink); transform: none; box-shadow: none; }
   .archive-chips a { transition-duration: .08s; }
 }
-/* .is-touching은 위 @media (hover: none) 리셋 뒤에 있어 터치 기기에서 항상 우선 적용된다(터치 기기 강조는 오직 이 클래스 하나만) */
-.archive-chips a.is-touching { border-color: var(--ink); color: var(--red); transform: translateY(-1px); box-shadow: 0 10px 20px -16px rgba(70, 56, 32, .40); transition-duration: .04s; }
+/* .is-touching은 위 @media (hover: none) 리셋 뒤에 있어 터치 기기에서 항상 우선 적용된다(터치 기기 강조는 오직 이 클래스 하나만)
+   v19: transform에 scale(0.97) 미세 눌림 탄력감 추가(진동 없이도 손끝이 따라오는 느낌), transform만 0.08s ease로 짧게 */
+.archive-chips a.is-touching { border-color: var(--ink); color: var(--red); transform: translateY(-1px) scale(0.97); box-shadow: 0 10px 20px -16px rgba(70, 56, 32, .40); transition: color .04s ease, border-color .04s ease, transform .08s ease, box-shadow .04s ease, background-color .04s ease; }
 /* PC(hover: hover)에서만 :active 적용 — 터치 기기의 iOS 고정 :active가 첫 칩에 잔상으로 남지 않게 */
 @media (hover: hover) {
   .archive-chips a:active { border-color: var(--ink); color: var(--red); transform: translateY(-1px); box-shadow: 0 10px 20px -16px rgba(70, 56, 32, .40); transition-duration: .04s; }

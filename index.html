@@ -24,7 +24,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="하우티비">
   <meta name="application-name" content="하우티비">
-  <link rel="stylesheet" href="assets/style.css?v=18">
+  <link rel="stylesheet" href="assets/style.css?v=19">
 </head>
 <body>
   <div class="topstrip">
@@ -432,6 +432,7 @@
      - touchmove({passive:false}): 세로가 우세하면(dy>dx && dy>10) 스크롤로 보고 해제.
        가로가 우세하면(dx>6 && dx>=dy) horizLocked=true 후 preventDefault → iOS 뒤로가기·가로 흔들림 취소 차단
      - chipByRect(x, y): 칩 3개의 getBoundingClientRect를 직접 읽어 세로 ±18px 안이면 가장 가까운 칩을 반환(칩 사이 8px 빈틈 없이 1→2→3 전환)
+     - touchmove에서 활성 칩이 다른 칩으로 바뀔 때만 navigator.vibrate(8) 1회(안드로이드용 짧은 틱 진동, 같은 칩 위에서 반복 금지)
      - touchend: 뗀 칩(손가락이 칩 밖이면 마지막으로 강조된 칩)을 180ms 유지 후 해제. 뗀 칩이 처음 누른 칩과 다르면 뗀 칩의 링크를 연다
      - scroll(가로 드래그 중이 아닐 때) / touchcancel / blur: 즉시 해제 */
   (function () {
@@ -524,7 +525,13 @@
         if (dx > H_LOCK && dx >= dy) horizLocked = true;
       }
       if (horizLocked && e.cancelable) e.preventDefault();
-      setChip(chipByRect(t.clientX, t.clientY));
+      var nextChip = chipByRect(t.clientX, t.clientY);
+      if (nextChip && nextChip !== current) {
+        setChip(nextChip);
+        try { if (navigator.vibrate) navigator.vibrate(8); } catch (_) {}
+      } else {
+        setChip(nextChip);
+      }
     }, { passive: false });
 
     wrap.addEventListener('touchend', function (e) {
